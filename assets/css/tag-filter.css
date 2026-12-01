@@ -1,0 +1,52 @@
+/* Tag Filter */
+.tag-filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tag-filter-header h2 {
+    margin-bottom: 0;
+}
+
+#tag-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 20px;
+}
+
+.tag-filter {
+    padding: 3px 9px;
+    border: 1px solid #b5e853;
+    border-radius: 12px;
+    background: transparent;
+    color: #b5e853;
+    cursor: pointer;
+    font-size: 0.75em;
+    font-family: inherit;
+}
+
+.tag-filter:hover,
+.tag-filter.active {
+    background: #b5e853;
+    color: #151515;
+}
+
+.tag-filter:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* Post Filtering */
+.post-item[hidden],
+.post-group[hidden],
+#no-posts[hidden] {
+    display: none;
+}
+
+#no-posts {
+    margin-top: 20px;
+    color: #b5e853;
+}

@@ -1,0 +1,148 @@
+
+<!-- Tag Filter Header -->
+<div class="tag-filter-header">
+  <h2>Tag</h2>
+
+  <button id="toggle-tags"
+          class="tag-filter tag-toggle"
+          type="button"
+          hidden>
+    Show more
+  </button>
+</div>
+
+<!-- Tag Filter Buttons -->
+<div id="tag-filters">
+  <button class="tag-filter active"
+          type="button"
+          data-tag="all"
+          aria-pressed="true">
+    All ({{ site.posts.size }})
+  </button>
+
+  {% for tag in site.tags %}
+    <button class="tag-filter"
+            type="button"
+            data-tag="{{ tag[0] | downcase | escape }}"
+            data-count="{{ tag[1].size }}"
+            aria-pressed="false">
+      {{ tag[0] }} ({{ tag[1].size }})
+    </button>
+  {% endfor %}
+</div>
+
+<p id="no-posts" hidden>
+  No posts found with this tag.
+</p>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tagContainer = document.getElementById("tag-filters");
+  const allButton = tagContainer.querySelector('[data-tag="all"]');
+  const toggleButton = document.getElementById("toggle-tags");
+
+  const filterButtons = Array.from(
+    tagContainer.querySelectorAll(
+      '.tag-filter[data-tag]:not([data-tag="all"])'
+    )
+  );
+
+  const posts = document.querySelectorAll(".post-item");
+  const groups = document.querySelectorAll(".post-group");
+  const noPosts = document.getElementById("no-posts");
+
+  const MAX_VISIBLE_TAGS = 5;
+
+  let activeTag = "all";
+  let showAllTags = false;
+
+  // Sort tags by post count (descending).
+  // Use alphabetical order when counts are equal.
+  filterButtons.sort((a, b) => {
+    const countDifference =
+      Number(b.dataset.count) - Number(a.dataset.count);
+
+    return countDifference ||
+      a.textContent.trim().localeCompare(
+        b.textContent.trim()
+      );
+  });
+
+  // Reorder tags in the DOM.
+  filterButtons.forEach((button) => {
+    tagContainer.appendChild(button);
+  });
+
+  // Show at most 5 tags, including All.
+  function updateTagVisibility() {
+    filterButtons.forEach((button, index) => {
+      button.hidden =
+        !showAllTags && index >= MAX_VISIBLE_TAGS - 1;
+    });
+
+    const hasMoreTags =
+      filterButtons.length > MAX_VISIBLE_TAGS - 1;
+
+    toggleButton.hidden = !hasMoreTags;
+
+    toggleButton.textContent =
+      showAllTags ? "Show less" : "Show more";
+  }
+
+  // Handle Show more / Show less.
+  toggleButton.addEventListener("click", () => {
+    showAllTags = !showAllTags;
+    updateTagVisibility();
+  });
+
+  // Filter posts.
+  function filterPosts(tag) {
+    activeTag = tag;
+    let visibleCount = 0;
+
+    posts.forEach((post) => {
+      const tags = JSON.parse(post.dataset.tags || "[]")
+        .map((item) => item.toLowerCase());
+
+      const visible =
+        tag === "all" || tags.includes(tag);
+
+      post.hidden = !visible;
+
+      if (visible) visibleCount++;
+    });
+
+    groups.forEach((group) => {
+      const hasVisiblePosts = Array.from(
+        group.querySelectorAll(".post-item")
+      ).some((post) => !post.hidden);
+
+      group.hidden = !hasVisiblePosts;
+    });
+
+    noPosts.hidden = visibleCount > 0;
+
+    [allButton, ...filterButtons].forEach((button) => {
+      const isActive = button.dataset.tag === tag;
+
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
+  // Handle tag clicks.
+  [allButton, ...filterButtons].forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectedTag = button.dataset.tag;
+
+      filterPosts(
+        activeTag === selectedTag && selectedTag !== "all"
+          ? "all"
+          : selectedTag
+      );
+    });
+  });
+
+  updateTagVisibility();
+});
+</script>
